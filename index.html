@@ -2,501 +2,143 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Parinda Study | Management System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parinda Study | Student Management</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{
---primary:#315ee8;--bg:#f3f6fc;--white:#fff;
---text:#172554;--muted:#64748b;--line:#e2e8f0;
-}
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:var(--bg);color:var(--text)}
-header{background:linear-gradient(120deg,#315ee8,#6366f1);color:white;padding:22px}
-header h1{margin:0}
-.container{max-width:1150px;margin:25px auto;padding:15px}
-.panel,.card{background:white;border-radius:12px;padding:20px;box-shadow:0 3px 12px #0001}
-.panel{margin-top:20px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px}
-.card h2{color:var(--primary);margin-bottom:0}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-button{border:0;padding:11px 15px;border-radius:7px;cursor:pointer;color:white;background:var(--primary);margin:3px}
-button:hover{opacity:.85}
-.danger{background:#dc2626}
-.green{background:#16a34a}
-.gray{background:#64748b}
-input,select{padding:11px;border:1px solid var(--line);border-radius:7px;margin:5px;max-width:100%}
-table{width:100%;border-collapse:collapse;margin-top:15px;background:white}
-th,td{padding:12px;border-bottom:1px solid var(--line);text-align:center}
-th{background:#eff6ff}
-.section{display:none}
-.section.active{display:block}
-small,.muted{color:var(--muted)}
-#loginBox{max-width:420px;margin:60px auto}
-#loginBox input{width:95%;margin:8px 0}
-#message{color:#dc2626}
-.badge{padding:5px 9px;border-radius:20px;background:#e0e7ff}
-@media(max-width:600px){
-.container{padding:9px}
-table{font-size:12px}
-th,td{padding:7px 3px}
-input,select{max-width:100%;width:95%}
-}
+:root{--primary:#4f46e5;--primary-dark:#3730a3;--bg:#f5f7fb;--surface:#fff;--text:#172033;--muted:#687386;--line:#e7eaf1;--green:#15803d;--red:#dc2626;--amber:#b45309;--shadow:0 12px 35px rgba(23,32,51,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}button,input,select{font:inherit}button{border:0;border-radius:11px;padding:11px 15px;background:var(--primary);color:#fff;font-weight:650;cursor:pointer;transition:.18s}button:hover{filter:brightness(.95);transform:translateY(-1px)}button:disabled{opacity:.55;cursor:not-allowed;transform:none}.btn-green{background:var(--green)}.btn-red{background:var(--red)}.btn-light{background:#eef2ff;color:var(--primary)}.btn-gray{background:#eef0f4;color:#475569}.btn-small{padding:8px 10px;font-size:13px;border-radius:9px}.shell{max-width:1200px;margin:auto;padding:24px}.topbar{background:linear-gradient(120deg,#3730a3,#6366f1);color:#fff;padding:26px max(24px,calc((100% - 1152px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{display:flex;gap:13px;align-items:center}.brand-icon{width:48px;height:48px;border-radius:15px;background:#ffffff22;display:grid;place-items:center;font-size:25px}.brand h1{font-size:23px;margin:0}.brand p{margin:5px 0 0;color:#e0e7ff;font-size:13px}.login-card,.panel,.stat{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.login-card{max-width:430px;margin:55px auto;padding:28px}.login-card h2{margin:0 0 7px}.muted{color:var(--muted)}.field{display:flex;flex-direction:column;gap:7px;margin:12px 0}.field label{font-size:13px;font-weight:650;color:#475569}.field input,.field select,.toolbar input,.toolbar select{width:100%;min-width:0;padding:12px 13px;border:1px solid #dce1eb;border-radius:11px;background:#fff;color:var(--text);outline:none}.field input:focus,.field select:focus,.toolbar input:focus{border-color:#818cf8;box-shadow:0 0 0 3px #4f46e51a}.hint{font-size:12px;color:var(--muted);line-height:1.5}.error{color:var(--red);font-size:13px;min-height:18px}.app-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0}.app-head h2{margin:0;font-size:22px}.nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 24px}.nav button{background:#fff;color:#526078;border:1px solid var(--line)}.nav button.active{background:var(--primary);color:#fff;border-color:var(--primary)}.section{display:none}.section.active{display:block}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.stat{padding:19px}.stat-label{color:var(--muted);font-size:13px;font-weight:600}.stat-value{font-size:27px;font-weight:800;margin-top:9px;letter-spacing:-.7px}.stat-icon{float:right;font-size:20px}.panel{padding:21px;margin:16px 0}.panel h3,.panel h2{margin:0 0 15px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0}.section-title h2{margin:0;font-size:21px}.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.toolbar input{max-width:280px}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px}table{width:100%;border-collapse:collapse;min-width:620px;background:#fff}th,td{padding:13px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap}th{background:#f8f9fd;color:#647084;font-size:11px;text-transform:uppercase;letter-spacing:.45px}tr:last-child td{border-bottom:0}.student-name{font-weight:700}.phone-link{color:var(--primary);text-decoration:none;font-weight:650}.phone-link:hover{text-decoration:underline}.actions{display:flex;gap:6px;align-items:center}.badge{display:inline-flex;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:750}.paid{background:#dcfce7;color:#166534}.pending{background:#fee2e2;color:#991b1b}.neutral{background:#eef2ff;color:#4338ca}.empty{padding:24px;text-align:center;color:var(--muted)}.progress{height:9px;border-radius:10px;background:#eef0f5;overflow:hidden;margin-top:12px}.progress span{display:block;height:100%;background:#16a34a;border-radius:10px}.welcome{background:linear-gradient(120deg,#eef2ff,#f5f3ff);border:1px solid #e0e7ff;border-radius:17px;padding:22px}.welcome h3{margin:0 0 7px}.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.summary-box{background:#f8f9fd;border:1px solid var(--line);border-radius:13px;padding:15px}.summary-box strong{display:block;font-size:21px;margin-top:6px}.hidden{display:none!important}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shell{padding:16px}.topbar{padding:20px 16px}}
+@media(max-width:520px){.topbar{align-items:flex-start}.brand h1{font-size:19px}.shell{padding:11px}.stats{gap:9px}.stat{padding:14px}.stat-value{font-size:22px}.form-grid,.summary-grid{grid-template-columns:1fr}.panel{padding:15px}.app-head{align-items:flex-start}.nav{display:grid;grid-template-columns:repeat(3,1fr)}.nav button{padding:10px 5px;font-size:12px}.toolbar input{max-width:none}.login-card{margin:25px 12px;padding:21px}}
 </style>
 </head>
-
 <body>
-
-<header>
-<h1>🐦 Parinda Study</h1>
-<p>Student Management System</p>
+<header class="topbar">
+  <div class="brand"><div class="brand-icon">🐦</div><div><h1>Parinda Study</h1><p>Student Management System</p></div></div>
+  <div id="headerUser" class="hint" style="color:#e0e7ff"></div>
 </header>
+<main class="shell">
+  <section id="loginBox" class="login-card">
+    <h2>Welcome back 👋</h2><p class="muted">Login or create your Parinda Study account.</p>
+    <div class="field"><label for="email">Email address</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email"></div>
+    <div class="field"><label for="password">Password</label><input id="password" type="password" placeholder="At least 6 characters" autocomplete="current-password"></div>
+    <button style="width:100%" onclick="login()">Login</button>
+    <button class="btn-light" style="width:100%;margin-top:9px" onclick="signup()">Create account</button>
+    <p id="message" class="error"></p>
+    <p class="hint">If email confirmation is enabled in Supabase, verify your email before logging in.</p>
+  </section>
 
-<div class="container">
+  <section id="app" class="hidden">
+    <div class="app-head"><div><h2>Your overview</h2><div class="muted" id="dashboardDate"></div></div><button class="btn-red btn-small" onclick="logout()">Logout</button></div>
+    <nav class="nav">
+      <button class="active" data-tab="dashboard" onclick="openTab('dashboard',this)">🏠 Dashboard</button>
+      <button data-tab="students" onclick="openTab('students',this)">👨‍🎓 Students</button>
+      <button data-tab="attendance" onclick="openTab('attendance',this)">📋 Attendance</button>
+      <button data-tab="fees" onclick="openTab('fees',this)">💳 Fees</button>
+      <button data-tab="reports" onclick="openTab('reports',this)">📊 Reports</button>
+    </nav>
 
-<!-- LOGIN -->
-<div class="panel" id="loginBox">
-<h2>Welcome to Parinda Study</h2>
-<p class="muted">Login or create your account</p>
-<input id="email" type="email" placeholder="Email Address">
-<input id="password" type="password" placeholder="Password (minimum 6 characters)">
-<br>
-<button onclick="signup()">Create Account</button>
-<button class="green" onclick="login()">Login</button>
-<p id="message"></p>
-</div>
+    <section id="dashboard" class="section active">
+      <div class="stats">
+        <div class="stat"><span class="stat-icon">🎓</span><div class="stat-label">Total students</div><div class="stat-value" id="total">0</div></div>
+        <div class="stat"><span class="stat-icon">✅</span><div class="stat-label">Present today</div><div class="stat-value" id="presentCount">0</div></div>
+        <div class="stat"><span class="stat-icon">⏳</span><div class="stat-label">Fees pending this month</div><div class="stat-value" id="pendingTotal">₹0</div></div>
+        <div class="stat"><span class="stat-icon">💰</span><div class="stat-label">Collected this month</div><div class="stat-value" id="collected">₹0</div></div>
+      </div>
+      <div class="welcome"><h3>Welcome to Parinda Study!</h3><p class="muted" style="margin:0">Manage student details, daily attendance and monthly fee payments from one simple place.</p></div>
+      <div class="panel"><h3>This month's fee progress</h3><div class="summary-grid"><div class="summary-box"><span class="muted">Expected</span><strong id="expectedFees">₹0</strong></div><div class="summary-box"><span class="muted">Received</span><strong id="receivedFees">₹0</strong></div><div class="summary-box"><span class="muted">Remaining</span><strong id="remainingFees">₹0</strong></div></div><div class="progress"><span id="feeProgress" style="width:0%"></span></div></div>
+    </section>
 
-<!-- APPLICATION -->
-<div id="app" style="display:none">
+    <section id="students" class="section">
+      <div class="panel">
+        <div class="section-title"><h2>👨‍🎓 Student management</h2></div>
+        <p class="muted">Add each student's name, phone number and monthly fee.</p>
+        <div class="form-grid">
+          <div class="field"><label for="studentName">Student name *</label><input id="studentName" placeholder="e.g. Rahul Kumar"></div>
+          <div class="field"><label for="studentPhone">Phone number</label><input id="studentPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="10-digit mobile number"></div>
+          <div class="field"><label for="studentFee">Monthly fee (₹)</label><input id="studentFee" type="number" min="0" step="1" placeholder="e.g. 1000"></div>
+        </div>
+        <button onclick="addStudent()">＋ Add student</button>
+        <div class="toolbar"><input id="studentSearch" placeholder="Search by name or phone…" oninput="showStudents()"></div>
+        <div class="table-wrap"><table><thead><tr><th>#</th><th>Student</th><th>Phone</th><th>Monthly fee</th><th>Actions</th></tr></thead><tbody id="studentList"></tbody></table></div>
+      </div>
+    </section>
 
-<div class="panel">
-Welcome to Parinda Study
-<button class="danger" style="float:right" onclick="logout()">Logout</button>
-<div style="clear:both"></div>
+    <section id="attendance" class="section">
+      <div class="panel">
+        <div class="section-title"><h2>📋 Attendance</h2></div>
+        <div class="field" style="max-width:230px"><label for="attendanceDate">Choose date</label><input type="date" id="attendanceDate"></div>
+        <div class="table-wrap"><table><thead><tr><th>#</th><th>Student</th><th>Status</th><th>Mark attendance</th></tr></thead><tbody id="attendanceList"></tbody></table></div>
+      </div>
+    </section>
 
-<nav>
-<button onclick="openTab('dashboard')">Dashboard</button>
-<button onclick="openTab('students')">Students</button>
-<button onclick="openTab('attendance')">Attendance</button>
-<button onclick="openTab('fees')">Monthly Fees</button>
-<button onclick="openTab('reports')">Reports</button>
-</nav>
-</div>
+    <section id="fees" class="section">
+      <div class="panel">
+        <h2>💳 Collect monthly fee</h2><p class="muted">Record a payment. Part payments are supported.</p>
+        <div class="form-grid">
+          <div class="field"><label for="feeStudent">Student *</label><select id="feeStudent"></select></div>
+          <div class="field"><label for="feeAmount">Amount received (₹) *</label><input id="feeAmount" type="number" min="1" step="0.01" placeholder="Amount"></div>
+          <div class="field"><label for="feeMonth">For month *</label><input id="feeMonth" type="month"></div>
+          <div class="field"><label for="feeDate">Payment date *</label><input id="feeDate" type="date"></div>
+          <div class="field"><label for="feeNote">Payment note</label><input id="feeNote" placeholder="Cash, UPI, etc. (optional)"></div>
+        </div>
+        <button class="btn-green" onclick="addFee()">＋ Save payment</button>
+      </div>
+      <div class="panel">
+        <div class="section-title"><h2>Fee status</h2><span class="badge neutral" id="feeMonthLabel"></span></div>
+        <div class="summary-grid"><div class="summary-box"><span class="muted">Expected</span><strong id="feeExpected">₹0</strong></div><div class="summary-box"><span class="muted">Paid</span><strong id="feePaid">₹0</strong></div><div class="summary-box"><span class="muted">Pending</span><strong id="feePending">₹0</strong></div></div>
+        <div class="table-wrap" style="margin-top:15px"><table><thead><tr><th>Student</th><th>Monthly fee</th><th>Paid</th><th>Due</th><th>Status</th></tr></thead><tbody id="feeStatusList"></tbody></table></div>
+      </div>
+      <div class="panel">
+        <h3>Payment history</h3>
+        <div class="toolbar"><input id="feeHistoryMonth" type="month" aria-label="Filter payment history by month" onchange="showFees()"></div>
+        <div class="table-wrap"><table><thead><tr><th>Student</th><th>Amount</th><th>Month</th><th>Payment date</th><th>Note</th><th>Action</th></tr></thead><tbody id="feeList"></tbody></table></div>
+      </div>
+    </section>
 
-<!-- DASHBOARD -->
-<div id="dashboard" class="section active">
-<h2>Dashboard</h2>
-<div class="stats">
-<div class="card"><p>Total Students</p><h2 id="total">0</h2></div>
-<div class="card"><p>Present Today</p><h2 id="presentCount">0</h2></div>
-<div class="card"><p>Absent Today</p><h2 id="absentCount">0</h2></div>
-<div class="card"><p>Fees Collected</p><h2 id="collected">₹0</h2></div>
-</div>
-<div class="panel">
-<h3>Welcome to Parinda Study!</h3>
-<p>Manage your students, attendance and monthly fees from one place.</p>
-<p id="dashboardDate"></p>
-</div>
-</div>
-
-<!-- STUDENTS -->
-<div id="students" class="section">
-<div class="panel">
-<h2>Student Management</h2>
-<input id="studentName" placeholder="Student Name">
-<input id="studentFee" type="number" min="0" placeholder="Monthly Fee ₹">
-<button onclick="addStudent()">+ Add Student</button>
-<br>
-<input id="studentSearch" placeholder="Search Student..." oninput="showStudents()">
-
-<div style="overflow-x:auto">
-<table>
-<thead><tr>
-<th>No.</th><th>Name</th><th>Monthly Fee</th><th>Actions</th>
-</tr></thead>
-<tbody id="studentList"></tbody>
-</table>
-</div>
-</div>
-</div>
-
-<!-- ATTENDANCE -->
-<div id="attendance" class="section">
-<div class="panel">
-<h2>Attendance Management</h2>
-<input type="date" id="attendanceDate">
-<div style="overflow-x:auto">
-<table>
-<thead><tr>
-<th>No.</th><th>Student</th><th>Status</th><th>Mark</th>
-</tr></thead>
-<tbody id="attendanceList"></tbody>
-</table>
-</div>
-</div>
-</div>
-
-<!-- FEES -->
-<div id="fees" class="section">
-<div class="panel">
-<h2>Monthly Fees Collection</h2>
-<select id="feeStudent"></select>
-<input id="feeAmount" type="number" min="0" placeholder="Amount ₹">
-<input id="feeMonth" type="month">
-<input id="feeDate" type="date">
-<input id="feeNote" placeholder="Payment Note (optional)">
-<button class="green" onclick="addFee()">Collect Fee</button>
-</div>
-
-<div class="panel">
-<h3>Payment History</h3>
-<div style="overflow-x:auto">
-<table>
-<thead><tr>
-<th>Student</th><th>Amount</th><th>Month</th><th>Date</th><th>Action</th>
-</tr></thead>
-<tbody id="feeList"></tbody>
-</table>
-</div>
-</div>
-</div>
-
-<!-- REPORTS -->
-<div id="reports" class="section">
-<div class="panel">
-<h2>Reports</h2>
-<h3>Fees Summary</h3>
-<p>Total Collection: <b id="reportCollection">₹0</b></p>
-<p>Total Students: <b id="reportStudents">0</b></p>
-<h3>Attendance Summary</h3>
-<p>Present: <b id="reportPresent">0</b></p>
-<p>Absent: <b id="reportAbsent">0</b></p>
-<button onclick="refreshAll()">Refresh Reports</button>
-</div>
-</div>
-
-</div>
-</div>
-
+    <section id="reports" class="section">
+      <div class="panel"><h2>📊 Reports</h2><div class="summary-grid"><div class="summary-box"><span class="muted">Total students</span><strong id="reportStudents">0</strong></div><div class="summary-box"><span class="muted">Fees collected (all time)</span><strong id="reportCollection">₹0</strong></div><div class="summary-box"><span class="muted">Present today</span><strong id="reportPresent">0</strong></div></div><p class="hint" style="margin-top:15px">Fee collection is calculated from saved payment records. Pending fees are calculated from each student's monthly fee minus payments recorded for the selected month.</p><button class="btn-light" onclick="refreshAll()">↻ Refresh data</button></div>
+    </section>
+  </section>
+</main>
 <script>
-
-// 1. SUPABASE CONNECTION
 const SUPABASE_URL = "https://nyzayyeessptqersipwe.supabase.co";
 const SUPABASE_KEY = "sb_publishable_LH5YVdHYmT1_aq6rA1dNKw_9inALC4X";
-
-const db = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
-
-let user = null;
-let students = [];
-let attendanceRecords = [];
-let fees = [];
-
-function getEl(id) { return document.getElementById(id); }
-const today = () => new Date().toLocaleDateString("en-CA");
-
-getEl("attendanceDate").value=today();
-getEl("feeDate").value=today();
-getEl("feeMonth").value=today().slice(0,7);
-getEl("dashboardDate").innerText="Date: "+today();
-
-// 2. AUTHENTICATION
-async function signup(){
-try {
-const email=getEl("email").value.trim();
-const password=getEl("password").value;
-
-if(!email || password.length<6){
-getEl("message").innerText="Enter a valid email and password (minimum 6 characters).";
-return;
-}
-
-getEl("message").innerText="Creating account...";
-const {data,error}=await db.auth.signUp({email,password});
-
-if(error){getEl("message").innerText=error.message;return;}
-
-getEl("message").innerText=data.session
-?"Account created! You can now use the website."
-:"Account created! Check your email for a verification link, then login.";
-} catch (err) {
-getEl("message").innerText="Signup failed: " + (err.message || err);
-}
-}
-
-async function login(){
-try {
-getEl("message").innerText="Logging in...";
-const {data,error}=await db.auth.signInWithPassword({
-email:getEl("email").value.trim(),
-password:getEl("password").value
-});
-
-if(error){getEl("message").innerText=error.message;return;}
-
-user=data.user;
-getEl("message").innerText="";
-await startApp();
-} catch (err) {
-getEl("message").innerText="Login failed: " + (err.message || err);
-}
-}
-
-async function logout(){
-await db.auth.signOut();
-user=null;
-getEl("app").style.display="none";
-getEl("loginBox").style.display="block";
-}
-
-async function startApp(){
-getEl("loginBox").style.display="none";
-getEl("app").style.display="block";
-await refreshAll();
-}
-
-db.auth.getSession().then(async({data,error})=>{
-if(error){getEl("message").innerText=error.message;return;}
-if(data.session){
-user=data.session.user;
-await startApp();
-}
-});
-
-// 3. NAVIGATION
-function openTab(id){
-document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
-getEl(id).classList.add("active");
-if(id==="attendance") showAttendance();
-if(id==="fees") showFees();
-if(id==="reports") showReports();
-}
-
-// 4. LOAD DATABASE
-async function refreshAll(){
-if(!user)return;
-
-const [s,a,f]=await Promise.all([
-db.from("students").select("*").order("id"),
-db.from("attendance").select("*").order("id"),
-db.from("fees").select("*").order("id")
-]);
-
-if(s.error || a.error || f.error){
-alert("Database Error: "+(s.error||a.error||f.error).message);
-return;
-}
-
-students=s.data||[];
-attendanceRecords=a.data||[];
-fees=f.data||[];
-
-showStudents();
-showAttendance();
-showFees();
-showDashboard();
-showReports();
-}
-
-// 5. STUDENTS
-async function addStudent(){
-const name=getEl("studentName").value.trim();
-const fee=Number(getEl("studentFee").value)||0;
-
-if(!name){alert("Enter student name");return;}
-if(fee<0){alert("Fee cannot be negative");return;}
-
-const {error}=await db.from("students").insert({
-name:name,
-monthly_fee:fee,
-created_by:user.id
-});
-
-if(error){alert(error.message);return;}
-
-getEl("studentName").value="";
-getEl("studentFee").value="";
-await refreshAll();
-}
-
-async function editStudent(id){
-const student=students.find(s=>s.id===id);
-if(!student)return;
-
-const name=prompt("Student Name:",student.name);
-if(name===null)return;
-if(!name.trim()){alert("Name cannot be empty");return;}
-
-const fee=prompt("Monthly Fee:",student.monthly_fee||0);
-if(fee===null)return;
-if(!Number.isFinite(Number(fee))||Number(fee)<0){
-alert("Enter a valid fee");return;
-}
-
-const {error}=await db.from("students")
-.update({name:name.trim(),monthly_fee:Number(fee)})
-.eq("id",id);
-
-if(error){alert(error.message);return;}
-await refreshAll();
-}
-
-async function deleteStudent(id){
-if(!confirm("Delete this student and their attendance and fees?"))return;
-
-const {error}=await db.from("students").delete().eq("id",id);
-if(error){alert(error.message);return;}
-await refreshAll();
-}
-
-function showStudents(){
-const search=getEl("studentSearch").value.toLowerCase();
-
-getEl("studentList").innerHTML=students
-.filter(s=>s.name.toLowerCase().includes(search))
-.map((s,i)=>`
-<tr>
-<td>${i+1}</td>
-<td>${esc(s.name)}</td>
-<td>₹${Number(s.monthly_fee||0)}</td>
-<td>
-<button onclick="editStudent(${s.id})">Edit</button>
-<button class="danger" onclick="deleteStudent(${s.id})">Delete</button>
-</td>
-</tr>`).join("");
-}
-
-// 6. ATTENDANCE
-async function markAttendance(studentId,status){
-const date=getEl("attendanceDate").value;
-if(!date){alert("Select a date");return;}
-
-const {error}=await db.from("attendance").upsert({
-student_id:studentId,
-attendance_date:date,
-status:status,
-created_by:user.id
-},{onConflict:"student_id,attendance_date"});
-
-if(error){alert(error.message);return;}
-await refreshAll();
-}
-
-function showAttendance(){
-const date=getEl("attendanceDate").value;
-getEl("attendanceList").innerHTML=students.map((s,i)=>{
-const record=attendanceRecords.find(a=>
-a.student_id===s.id && a.attendance_date===date);
-const status=record?record.status:"Not Marked";
-
-return `<tr>
-<td>${i+1}</td>
-<td>${esc(s.name)}</td>
-<td>${status}</td>
-<td>
-<button class="green" onclick="markAttendance(${s.id},'Present')">Present</button>
-<button class="danger" onclick="markAttendance(${s.id},'Absent')">Absent</button>
-<button class="gray" onclick="markAttendance(${s.id},'Leave')">Leave</button>
-</td>
-</tr>`;
-}).join("");
-}
-
-getEl("attendanceDate").addEventListener("change",showAttendance);
-
-// 7. FEES
-async function addFee(){
-const studentId=Number(getEl("feeStudent").value);
-const amount=Number(getEl("feeAmount").value);
-const month=getEl("feeMonth").value;
-const date=getEl("feeDate").value;
-
-if(!studentId){alert("Select a student");return;}
-if(!Number.isFinite(amount)||amount<=0){alert("Enter a valid amount");return;}
-if(!month||!date){alert("Select month and payment date");return;}
-
-const {error}=await db.from("fees").insert({
-student_id:studentId,
-amount:amount,
-payment_month:month,
-payment_date:date,
-note:getEl("feeNote").value.trim()||null,
-created_by:user.id
-});
-
-if(error){alert(error.message);return;}
-
-getEl("feeAmount").value="";
-getEl("feeNote").value="";
-await refreshAll();
-alert("Fee payment saved!");
-}
-
-async function deleteFee(id){
-if(!confirm("Delete this payment record?"))return;
-
-const {error}=await db.from("fees").delete().eq("id",id);
-if(error){alert(error.message);return;}
-await refreshAll();
-}
-
-function showFees(){
-getEl("feeStudent").innerHTML=
-'<option value="">Select Student</option>'+
-students.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");
-
-getEl("feeList").innerHTML=fees.map(f=>{
-const s=students.find(x=>x.id===f.student_id);
-return `<tr>
-<td>${s?esc(s.name):"Unknown"}</td>
-<td>₹${Number(f.amount).toFixed(2)}</td>
-<td>${esc(f.payment_month)}</td>
-<td>${esc(f.payment_date)}</td>
-<td><button class="danger" onclick="deleteFee(${f.id})">Delete</button></td>
-</tr>`;
-}).join("");
-}
-
-// 8. DASHBOARD
-function showDashboard(){
-const date=today();
-const todays=attendanceRecords.filter(a=>a.attendance_date===date);
-
-const present=todays.filter(a=>a.status==="Present").length;
-const absent=todays.filter(a=>a.status==="Absent").length;
-const collected=fees.reduce((sum,f)=>sum+Number(f.amount),0);
-
-getEl("total").innerText=students.length;
-getEl("presentCount").innerText=present;
-getEl("absentCount").innerText=absent;
-getEl("collected").innerText="₹"+collected.toFixed(2);
-}
-
-// 9. REPORTS
-function showReports(){
-const date=today();
-const todays=attendanceRecords.filter(a=>a.attendance_date===date);
-
-getEl("reportCollection").innerText="₹"+
-fees.reduce((sum,f)=>sum+Number(f.amount),0).toFixed(2);
-
-getEl("reportStudents").innerText=students.length;
-getEl("reportPresent").innerText=todays.filter(a=>a.status==="Present").length;
-getEl("reportAbsent").innerText=todays.filter(a=>a.status==="Absent").length;
-}
-
-// 10. HTML SAFETY
-function esc(value){
-return String(value??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",
-'"':"&quot;","'":"&#39;"
-})[c]);
-}
-
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let user=null,students=[],attendanceRecords=[],fees=[];
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const monthNow=()=>today().slice(0,7);
+const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function phoneHref(phone){return "tel:"+String(phone||"").replace(/[^\d+]/g,"")}
+function monthPayments(month){return fees.filter(f=>f.payment_month===month)}
+function paidFor(studentId,month){return monthPayments(month).filter(f=>Number(f.student_id)===Number(studentId)).reduce((n,f)=>n+Number(f.amount||0),0)}
+function monthTotals(month){const expected=students.reduce((n,s)=>n+Number(s.monthly_fee||0),0);const paid=monthPayments(month).reduce((n,f)=>n+Number(f.amount||0),0);return {expected,paid,pending:Math.max(0,expected-paid)}}
+$("attendanceDate").value=today();$("feeDate").value=today();$("feeMonth").value=monthNow();$("feeHistoryMonth").value=monthNow();$("dashboardDate").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+async function signup(){const email=$("email").value.trim(),password=$("password").value;if(!email||password.length<6){$("message").textContent="Valid email aur kam se kam 6 character ka password daalein.";return} $("message").textContent="Account ban raha hai…";const {data,error}=await db.auth.signUp({email,password});$("message").textContent=error?error.message:(data.session?"Account created. Login karein.":"Account created. Email verification link check karein, phir login karein.")}
+async function login(){const email=$("email").value.trim(),password=$("password").value;$("message").textContent="Logging in…";const {data,error}=await db.auth.signInWithPassword({email,password});if(error){$("message").textContent=error.message;return}user=data.user;$("message").textContent="";await startApp()}
+async function logout(){await db.auth.signOut();user=null;$("app").classList.add("hidden");$("loginBox").classList.remove("hidden");$("headerUser").textContent=""}
+async function startApp(){$("loginBox").classList.add("hidden");$("app").classList.remove("hidden");$("headerUser").textContent=user?.email||"";await refreshAll()}
+db.auth.getSession().then(({data,error})=>{if(error){$("message").textContent=error.message;return}if(data.session){user=data.session.user;startApp()}});
+function openTab(id,btn){document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="attendance")showAttendance();if(id==="fees")showFees();if(id==="reports")showReports()}
+async function refreshAll(){if(!user)return;const [s,a,f]=await Promise.all([db.from("students").select("*").order("id"),db.from("attendance").select("*").order("id"),db.from("fees").select("*").order("id")]);const err=s.error||a.error||f.error;if(err){alert("Database error: "+err.message);return}students=s.data||[];attendanceRecords=a.data||[];fees=f.data||[];showStudents();showAttendance();showFees();showDashboard();showReports()}
+async function addStudent(){const name=$("studentName").value.trim(),phone=$("studentPhone").value.trim(),fee=Number($("studentFee").value||0);if(!name){alert("Student ka naam daalein.");return}if(phone&&!/^[+\d\s()-]{7,15}$/.test(phone)){alert("Valid phone number daalein.");return}if(fee<0||!Number.isFinite(fee)){alert("Valid monthly fee daalein.");return}const payload={name,monthly_fee:fee,created_by:user.id,phone:phone||null};const {error}=await db.from("students").insert(payload);if(error){if(/phone/i.test(error.message))alert("Students table mein phone column add karna baaki hai. Saath di gayi SQL file Supabase SQL Editor mein run karein.");else alert(error.message);return}$("studentName").value="";$("studentPhone").value="";$("studentFee").value="";await refreshAll()}
+async function editStudent(id){const s=students.find(x=>Number(x.id)===Number(id));if(!s)return;const name=prompt("Student name:",s.name);if(name===null)return;if(!name.trim()){alert("Name blank nahi ho sakta.");return}const phone=prompt("Phone number:",s.phone||"");if(phone===null)return;if(phone.trim()&&!/^[+\d\s()-]{7,15}$/.test(phone.trim())){alert("Valid phone number daalein.");return}const fee=prompt("Monthly fee (₹):",s.monthly_fee||0);if(fee===null)return;if(!Number.isFinite(Number(fee))||Number(fee)<0){alert("Valid fee daalein.");return}const {error}=await db.from("students").update({name:name.trim(),phone:phone.trim()||null,monthly_fee:Number(fee)}).eq("id",id);if(error){alert(error.message);return}await refreshAll()}
+async function deleteStudent(id){if(!confirm("Is student ko delete karein? Related attendance/fees par database foreign-key rules apply honge."))return;const {error}=await db.from("students").delete().eq("id",id);if(error){alert(error.message);return}await refreshAll()}
+function showStudents(){const q=($("studentSearch").value||"").toLowerCase();const rows=students.filter(s=>(s.name||"").toLowerCase().includes(q)||String(s.phone||"").includes(q));$("studentList").innerHTML=rows.length?rows.map((s,i)=>`<tr><td>${i+1}</td><td><span class="student-name">${esc(s.name)}</span></td><td>${s.phone?`<a class="phone-link" href="${esc(phoneHref(s.phone))}">☎ ${esc(s.phone)}</a>`:'<span class="muted">Not added</span>'}</td><td>${money(s.monthly_fee)}</td><td><div class="actions">${s.phone?`<a href="${esc(phoneHref(s.phone))}"><button class="btn-green btn-small">☎ Call</button></a>`:""}<button class="btn-light btn-small" onclick="editStudent(${Number(s.id)})">Edit</button><button class="btn-red btn-small" onclick="deleteStudent(${Number(s.id)})">Delete</button></div></td></tr>`).join(""):'<tr><td colspan="5" class="empty">No students found. Add your first student above.</td></tr>'}
+async function markAttendance(studentId,status){const date=$("attendanceDate").value;if(!date){alert("Date select karein.");return}const {error}=await db.from("attendance").upsert({student_id:studentId,attendance_date:date,status,created_by:user.id},{onConflict:"student_id,attendance_date"});if(error){alert(error.message);return}await refreshAll()}
+function showAttendance(){if(!$("attendanceDate").value)return;const date=$("attendanceDate").value;$("attendanceList").innerHTML=students.length?students.map((s,i)=>{const r=attendanceRecords.find(a=>Number(a.student_id)===Number(s.id)&&a.attendance_date===date);const status=r?.status||"Not marked";return `<tr><td>${i+1}</td><td>${esc(s.name)}</td><td><span class="badge ${status==="Present"?"paid":status==="Absent"?"pending":"neutral"}">${esc(status)}</span></td><td><div class="actions"><button class="btn-green btn-small" onclick="markAttendance(${Number(s.id)},'Present')">Present</button><button class="btn-red btn-small" onclick="markAttendance(${Number(s.id)},'Absent')">Absent</button><button class="btn-gray btn-small" onclick="markAttendance(${Number(s.id)},'Leave')">Leave</button></div></td></tr>`}).join(""):'<tr><td colspan="4" class="empty">Pehle Students section mein students add karein.</td></tr>'}
+$("attendanceDate").addEventListener("change",showAttendance);
+async function addFee(){const studentId=Number($("feeStudent").value),amount=Number($("feeAmount").value),month=$("feeMonth").value,date=$("feeDate").value;if(!studentId){alert("Student select karein.");return}if(!Number.isFinite(amount)||amount<=0){alert("Valid amount daalein.");return}if(!month||!date){alert("Month aur payment date select karein.");return}const {error}=await db.from("fees").insert({student_id:studentId,amount,payment_month:month,payment_date:date,note:$("feeNote").value.trim()||null,created_by:user.id});if(error){alert(error.message);return}$("feeAmount").value="";$("feeNote").value="";await refreshAll();alert("Payment successfully save ho gayi.")}
+async function deleteFee(id){if(!confirm("Is payment record ko delete karein?"))return;const {error}=await db.from("fees").delete().eq("id",id);if(error){alert(error.message);return}await refreshAll()}
+function showFees(){const month=$("feeMonth").value||monthNow();$("feeStudent").innerHTML='<option value="">Select student</option>'+students.map(s=>`<option value="${Number(s.id)}">${esc(s.name)}</option>`).join("");const t=monthTotals(month);$("feeMonthLabel").textContent=month;$("feeExpected").textContent=money(t.expected);$("feePaid").textContent=money(t.paid);$("feePending").textContent=money(t.pending);$("feeStatusList").innerHTML=students.length?students.map(s=>{const paid=paidFor(s.id,month),due=Math.max(0,Number(s.monthly_fee||0)-paid),status=due===0?"Paid":paid>0?"Part paid":"Pending";return `<tr><td>${esc(s.name)}</td><td>${money(s.monthly_fee)}</td><td>${money(paid)}</td><td>${money(due)}</td><td><span class="badge ${due===0?"paid":"pending"}">${status}</span></td></tr>`}).join(""):'<tr><td colspan="5" class="empty">No students added yet.</td></tr>';const filter=$("feeHistoryMonth").value;$("feeList").innerHTML=fees.filter(f=>!filter||f.payment_month===filter).slice().reverse().map(f=>{const s=students.find(x=>Number(x.id)===Number(f.student_id));return `<tr><td>${esc(s?.name||"Unknown student")}</td><td>${money(f.amount)}</td><td>${esc(f.payment_month)}</td><td>${esc(f.payment_date)}</td><td>${esc(f.note||"—")}</td><td><button class="btn-red btn-small" onclick="deleteFee(${Number(f.id)})">Delete</button></td></tr>`}).join("")||'<tr><td colspan="6" class="empty">No payments for this filter.</td></tr>'}
+$("feeMonth").addEventListener("change",showFees);
+function showDashboard(){const t=monthTotals(monthNow()),todayRecords=attendanceRecords.filter(a=>a.attendance_date===today());$("total").textContent=students.length;$("presentCount").textContent=todayRecords.filter(a=>a.status==="Present").length;$("pendingTotal").textContent=money(t.pending);$("collected").textContent=money(t.paid);$("expectedFees").textContent=money(t.expected);$("receivedFees").textContent=money(t.paid);$("remainingFees").textContent=money(t.pending);$("feeProgress").style.width=(t.expected?Math.min(100,t.paid/t.expected*100):0)+"%"}
+function showReports(){const todays=attendanceRecords.filter(a=>a.attendance_date===today());$("reportStudents").textContent=students.length;$("reportCollection").textContent=money(fees.reduce((n,f)=>n+Number(f.amount||0),0));$("reportPresent").textContent=todays.filter(a=>a.status==="Present").length}
 </script>
 </body>
 </html>
-
